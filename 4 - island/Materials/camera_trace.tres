@@ -1,0 +1,57 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3 uid="uid://btnba1g8p3vbo"]
+
+[ext_resource type="Shader" path="res://Shaders/camera_trace.gdshader" id="1_usr0a"]
+
+[sub_resource type="Gradient" id="Gradient_cbpjf"]
+offsets = PackedFloat32Array(0, 0.491525, 0.83293)
+colors = PackedColorArray(0.261015, 0.18168, 0.132935, 1, 0.581164, 0.381617, 0.170381, 1, 0.900799, 0.628692, 0.387199, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_cftkd"]
+gradient = SubResource("Gradient_cbpjf")
+
+[sub_resource type="Curve" id="Curve_duh2v"]
+max_value = 6.0
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.748299, 1.46279), 0.0, 0.0, 0, 0, Vector2(1, 6), 8.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_irj1e"]
+curve = SubResource("Curve_duh2v")
+
+[sub_resource type="Curve" id="Curve_ripdk"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.650794, 0.438409), 0.0, 0.0, 0, 0, Vector2(1, 1), 1.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_03mdx"]
+curve = SubResource("Curve_ripdk")
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_5erys"]
+gradient = SubResource("Gradient_cbpjf")
+use_hdr = true
+
+[resource]
+render_priority = -1
+shader = ExtResource("1_usr0a")
+shader_parameter/L_white = 1.0
+shader_parameter/exposure = 4.75e-07
+shader_parameter/small_sphere_radius = 0.5
+shader_parameter/sphere_radius = 2.0
+shader_parameter/sphere_offset = 4.0
+shader_parameter/rotation_speed = 1.0
+shader_parameter/pos_1 = Vector3(0, 7, -30)
+shader_parameter/pos_2 = Vector3(-19, 7, 80)
+shader_parameter/smoothing_value = 0.5
+shader_parameter/start_distance = 20.0
+shader_parameter/offset_scale = -1.0
+shader_parameter/speed_scale = 1.0
+shader_parameter/size_scale = 1.5
+shader_parameter/constellation_rotation = Vector2(0, 0)
+shader_parameter/constellation_time = 17.0024
+shader_parameter/volumeStepSize = 0.1
+shader_parameter/inscatteringStepSize = 0.1
+shader_parameter/volumeEmissionBrightnessMultiplier = 0.5
+shader_parameter/emission_scale = 2.0
+shader_parameter/sunDirection = Vector3(-0.854575, -0.661233, 2.69367)
+shader_parameter/volumeDensityCurve = SubResource("CurveTexture_03mdx")
+shader_parameter/volumeEmissionCurve = SubResource("GradientTexture2D_5erys")
+shader_parameter/scatteringCurve = SubResource("CurveTexture_irj1e")
+shader_parameter/bubble_gradient = SubResource("GradientTexture1D_cftkd")

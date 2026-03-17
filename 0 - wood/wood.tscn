@@ -1,0 +1,230 @@
+[gd_scene load_steps=13 format=3 uid="uid://ukbibkkwafi2"]
+
+[ext_resource type="Shader" path="res://wood.gdshader" id="1_n467v"]
+[ext_resource type="Script" path="res://scripts/wood.gd" id="1_qjhqn"]
+[ext_resource type="Gradient" uid="uid://g7g8ftgx6xp8" path="res://wood_03/wood_gradient_03.tres" id="2_i4cam"]
+[ext_resource type="Texture2D" uid="uid://dv0jlkf1838b6" path="res://wood_03/wood_knot_texture_03.tres" id="3_7uvx1"]
+[ext_resource type="Texture2D" uid="uid://d3rb3xhnbfwyu" path="res://wood_03/wood_noise_texture_03.tres" id="4_hae4k"]
+[ext_resource type="Script" path="res://scripts/board_length_slider.gd" id="6_m5mou"]
+[ext_resource type="Script" path="res://scripts/board_length.gd" id="7_2hlun"]
+[ext_resource type="Script" path="res://scripts/board_width_slider.gd" id="8_aq85h"]
+[ext_resource type="Script" path="res://scripts/board_width.gd" id="9_b28ci"]
+[ext_resource type="PackedScene" uid="uid://df52fqkkdq2te" path="res://licenser/license_screen_loader_button.tscn" id="10_aun1q"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_r4hui"]
+gradient = ExtResource("2_i4cam")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0ploi"]
+shader = ExtResource("1_n467v")
+shader_parameter/age = 10.0
+shader_parameter/snarl = 5.0
+shader_parameter/enable_boards = true
+shader_parameter/enable_board_offset = true
+shader_parameter/board_length = 512.0
+shader_parameter/board_width = 64.0
+shader_parameter/board_edge_color = Color(0, 0, 0, 1)
+shader_parameter/board_edge_width = 2.68
+shader_parameter/enable_board_color_override = false
+shader_parameter/board_color_override = Color(0.458405, 0.458405, 0.458405, 1)
+shader_parameter/wood_noise_texture = ExtResource("4_hae4k")
+shader_parameter/wood_knot_texture = ExtResource("3_7uvx1")
+shader_parameter/wood_gradient = SubResource("GradientTexture1D_r4hui")
+
+[node name="Wood" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_qjhqn")
+
+[node name="Panel" type="Panel" parent="."]
+material = SubResource("ShaderMaterial_0ploi")
+layout_mode = 0
+offset_right = 1600.0
+offset_bottom = 900.0
+
+[node name="SettingsPanel" type="MarginContainer" parent="."]
+layout_mode = 1
+offset_right = 470.0
+offset_bottom = 677.0
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 25
+
+[node name="ColorRect" type="ColorRect" parent="SettingsPanel"]
+layout_mode = 2
+color = Color(0.159171, 0.206544, 0.259549, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingsPanel"]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="SettingsPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 5
+
+[node name="Label" type="Label" parent="SettingsPanel/VBoxContainer/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+text = "Shader Settings (Excluding texture & gradient)"
+
+[node name="MarginContainer2" type="MarginContainer" parent="SettingsPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 25
+
+[node name="GridContainer" type="GridContainer" parent="SettingsPanel/VBoxContainer/MarginContainer2"]
+layout_mode = 2
+columns = 2
+
+[node name="AgeLabel" type="Label" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Age:
+"
+vertical_alignment = 1
+
+[node name="AgeSlider" type="HSlider" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 4
+step = 0.1
+value = 12.0
+
+[node name="SnarlLabel" type="Label" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Snarl:"
+vertical_alignment = 1
+
+[node name="SnarlSlider" type="HSlider" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 5.0
+step = 0.01
+value = 5.0
+
+[node name="EnableBoards" type="CheckBox" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+button_pressed = true
+text = "Enable Boards"
+
+[node name="EnableBoardOffset" type="CheckBox" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+button_pressed = true
+text = "Enable Board Offset"
+
+[node name="BoardLengthLabel" type="Label" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+text = "Board Length:"
+
+[node name="BoardLengthEdit" type="HBoxContainer" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BoardLengthSlider" type="HSlider" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardLengthEdit"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 1.0
+max_value = 2048.0
+value = 512.0
+script = ExtResource("6_m5mou")
+
+[node name="BoardLength" type="LineEdit" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardLengthEdit"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "512"
+placeholder_text = "Board Length"
+editable = false
+text_direction = 1
+script = ExtResource("7_2hlun")
+
+[node name="BoardWidthLabel" type="Label" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+text = "Board Width:"
+
+[node name="BoardWidthSlider" type="HBoxContainer" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BoardWidthSlider" type="HSlider" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardWidthSlider"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 4
+min_value = 1.0
+max_value = 2048.0
+value = 64.0
+script = ExtResource("8_aq85h")
+
+[node name="BoardWidth" type="LineEdit" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardWidthSlider"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "64"
+placeholder_text = "Board Length"
+editable = false
+script = ExtResource("9_b28ci")
+
+[node name="BoardEdgeColorLabel" type="Label" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+text = "Board Edge Color:
+"
+
+[node name="BoardEdgeColor" type="ColorPicker" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+edit_alpha = false
+picker_shape = 4
+color_modes_visible = false
+presets_visible = false
+
+[node name="BoardEdgeWidthLabel" type="Label" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+text = "Board Edge Width:"
+
+[node name="BoardEdgeWidth" type="HSlider" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 16.0
+step = 0.01
+value = 0.75
+
+[node name="EnableBoardColorOverride" type="CheckBox" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "Board Color Override"
+
+[node name="BoardColorOverride" type="ColorPicker" parent="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer"]
+layout_mode = 2
+edit_alpha = false
+picker_shape = 4
+color_modes_visible = false
+presets_visible = false
+
+[node name="License Screen Loader Button" parent="." instance=ExtResource("10_aun1q")]
+layout_mode = 1
+offset_left = -372.0
+offset_right = 372.0
+
+[connection signal="board_length_changed_slider" from="." to="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardLengthEdit/BoardLength" method="_on_wood_board_length_changed_slider"]
+[connection signal="board_width_changed_slider" from="." to="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardWidthSlider/BoardWidth" method="_on_wood_board_width_changed_slider"]
+[connection signal="value_changed" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/AgeSlider" to="." method="_on_age_slider_value_changed"]
+[connection signal="value_changed" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/SnarlSlider" to="." method="_on_snarl_slider_value_changed"]
+[connection signal="toggled" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/EnableBoards" to="." method="_on_enable_boards_toggled"]
+[connection signal="toggled" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/EnableBoardOffset" to="." method="_on_enable_board_offset_toggled"]
+[connection signal="value_changed" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardLengthEdit/BoardLengthSlider" to="." method="_on_board_length_slider_value_changed"]
+[connection signal="value_changed" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardWidthSlider/BoardWidthSlider" to="." method="_on_board_width_slider_value_changed"]
+[connection signal="color_changed" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardEdgeColor" to="." method="_on_board_edge_color_color_changed"]
+[connection signal="value_changed" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardEdgeWidth" to="." method="_on_board_edge_width_value_changed"]
+[connection signal="toggled" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/EnableBoardColorOverride" to="." method="_on_enable_board_color_override_toggled"]
+[connection signal="color_changed" from="SettingsPanel/VBoxContainer/MarginContainer2/GridContainer/BoardColorOverride" to="." method="_on_board_color_override_color_changed"]

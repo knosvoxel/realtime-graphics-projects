@@ -1,0 +1,60 @@
+[gd_scene load_steps=7 format=3 uid="uid://c2w26ujcdt8hp"]
+
+[ext_resource type="Script" path="res://Scripts/player.gd" id="1_vl1or"]
+[ext_resource type="Material" uid="uid://btnba1g8p3vbo" path="res://Materials/camera_trace.tres" id="2_27myo"]
+[ext_resource type="Script" path="res://Scripts/teleport_sdfs.gd" id="3_0ffy8"]
+[ext_resource type="Script" path="res://Scripts/player_raycast.gd" id="4_5dtdl"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_emp8y"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_c0740"]
+flip_faces = true
+size = Vector2(2, 2)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+script = ExtResource("1_vl1or")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_emp8y")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="TeleportSDFs" type="MeshInstance3D" parent="Camera3D" node_paths=PackedStringArray("cam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
+extra_cull_margin = 16384.0
+mesh = SubResource("QuadMesh_c0740")
+surface_material_override/0 = ExtResource("2_27myo")
+script = ExtResource("3_0ffy8")
+cam = NodePath("..")
+rotation_speed = 0.5
+speed_add_amount = 10.0
+
+[node name="RayCast3D" type="RayCast3D" parent="Camera3D"]
+target_position = Vector3(0, 0, -2)
+hit_from_inside = true
+script = ExtResource("4_5dtdl")
+
+[node name="Prompt" type="Label" parent="Camera3D/RayCast3D"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Test
+Test"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Crosshair" type="Label" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "x"
+horizontal_alignment = 1
+vertical_alignment = 1

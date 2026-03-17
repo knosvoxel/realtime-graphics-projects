@@ -1,0 +1,48 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3 uid="uid://ckhvtdr4foe82"]
+
+[ext_resource type="Shader" path="res://Shaders/silver.gdshader" id="1_n6mw2"]
+[ext_resource type="FastNoiseLite" uid="uid://dgkh0r28qex5t" path="res://Noise/silver_dirt_noise.tres" id="2_ek5gj"]
+[ext_resource type="NoiseTexture3D" uid="uid://b3jxwqqn6nd2p" path="res://Noise/displacement_noise.tres" id="3_wa0tb"]
+
+[sub_resource type="Gradient" id="Gradient_6u26q"]
+offsets = PackedFloat32Array(0.66, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.408329, 0.408329, 0.408329, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_g3wvo"]
+in_3d_space = true
+seamless = true
+color_ramp = SubResource("Gradient_6u26q")
+noise = ExtResource("2_ek5gj")
+
+[sub_resource type="Gradient" id="Gradient_tytew"]
+offsets = PackedFloat32Array(0.365132, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_e2spp"]
+in_3d_space = true
+seamless = true
+as_normal_map = true
+bump_strength = 5.0
+color_ramp = SubResource("Gradient_tytew")
+noise = ExtResource("2_ek5gj")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_3sd46"]
+in_3d_space = true
+seamless = true
+color_ramp = SubResource("Gradient_tytew")
+noise = ExtResource("2_ek5gj")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_n6mw2")
+shader_parameter/metallic = 1.0
+shader_parameter/roughness = 0.1
+shader_parameter/roughness_tex_amount = 1.0
+shader_parameter/albedo = Color(0.865938, 0.872235, 0.98417, 1)
+shader_parameter/uv1_blend_sharpness = 1.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = null
+shader_parameter/noise_scale = 0.0
+shader_parameter/texture_roughness = SubResource("NoiseTexture2D_3sd46")
+shader_parameter/texture_normal = SubResource("NoiseTexture2D_e2spp")
+shader_parameter/dirt_texture = SubResource("NoiseTexture2D_g3wvo")
+shader_parameter/displacement_noise = ExtResource("3_wa0tb")

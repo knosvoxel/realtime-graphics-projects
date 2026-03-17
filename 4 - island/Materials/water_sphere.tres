@@ -1,0 +1,72 @@
+[gd_resource type="ShaderMaterial" load_steps=12 format=3 uid="uid://c7xs22q28ynvg"]
+
+[ext_resource type="Shader" path="res://Shaders/water_donut.gdshader" id="1_380q6"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_73cf3"]
+noise_type = 3
+frequency = 0.0041
+fractal_type = 2
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_5mxyg"]
+as_normal_map = true
+bump_strength = 4.0
+noise = SubResource("FastNoiseLite_73cf3")
+
+[sub_resource type="Gradient" id="Gradient_4ltlm"]
+offsets = PackedFloat32Array(0, 0.871671)
+colors = PackedColorArray(0.151276, 0.151276, 0.151276, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_y7j6q"]
+frequency = 0.0368
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_e8yko"]
+seamless = true
+color_ramp = SubResource("Gradient_4ltlm")
+noise = SubResource("FastNoiseLite_y7j6q")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_3awh0"]
+frequency = 0.0368
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_k0v5y"]
+noise = SubResource("FastNoiseLite_3awh0")
+
+[sub_resource type="Gradient" id="Gradient_x1jdn"]
+offsets = PackedFloat32Array(0, 0.357143, 0.603175, 0.849206, 1)
+colors = PackedColorArray(0, 0.27451, 0.886275, 1, 0.0768239, 0.237024, 0.45051, 1, 0.102658, 0.369347, 0.526764, 1, 0.107041, 0.527333, 0.768653, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_f73bn"]
+noise_type = 3
+frequency = 0.0041
+fractal_type = 2
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_75drl"]
+width = 1024
+height = 1024
+seamless = true
+normalize = false
+color_ramp = SubResource("Gradient_x1jdn")
+noise = SubResource("FastNoiseLite_f73bn")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_380q6")
+shader_parameter/L_white = 1.0
+shader_parameter/exposure = 0.0
+shader_parameter/deep_water_color = Color(0.00784314, 0.0235294, 0.027451, 1)
+shader_parameter/wave_speed = 0.01
+shader_parameter/wave_height = 0.02
+shader_parameter/roughness = 0.2
+shader_parameter/depth_scale = 1.265
+shader_parameter/beers_law = 0.205
+shader_parameter/water_transparency = 0.2
+shader_parameter/basic_fresnel = 0.805
+shader_parameter/refraction = 0.165
+shader_parameter/refraction_texture_channel = Vector4(-5, 0, 0, 0)
+shader_parameter/water_noise = SubResource("NoiseTexture2D_75drl")
+shader_parameter/normal_noise = SubResource("NoiseTexture2D_5mxyg")
+shader_parameter/ripple_texture = SubResource("NoiseTexture2D_e8yko")
+shader_parameter/texture_refraction = SubResource("NoiseTexture2D_k0v5y")

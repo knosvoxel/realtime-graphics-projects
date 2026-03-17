@@ -1,0 +1,496 @@
+[gd_scene load_steps=7 format=3 uid="uid://hvoagqtln2c4"]
+
+[ext_resource type="Texture2D" uid="uid://bs0d6wocci4qj" path="res://moonless_golf/moonless_golf_4k.hdr" id="1_n54wk"]
+[ext_resource type="Texture2D" uid="uid://dg0dsjytnvedk" path="res://paper_noise.tres" id="2_1d6je"]
+[ext_resource type="Shader" path="res://main.gdshader" id="3_i2osi"]
+[ext_resource type="PackedScene" uid="uid://df52fqkkdq2te" path="res://licenser/license_screen_loader_button.tscn" id="4_2ix54"]
+
+[sub_resource type="GDScript" id="GDScript_fjbdq"]
+script/source = "@tool
+
+extends Control
+
+# generic shader parameters
+# the rationale is: building the user interface once for
+# a generic set of parameters permits much faster iteration
+
+@export_group(\"Generic Shader Parameters used for Lantern scalings\")
+
+@export_subgroup(\"Points in space\")
+
+@export var P := Vector3(0.0, 0.0, 0.0)
+@export var Q := Vector3(0.0, 0.0, 0.0)
+
+@export_subgroup(\"Angles (degrees)\")
+
+@export_range(0.0, 360.0, 1.0, \"or_greater\", \"or_less\") var theta  = 0.0 
+@export_range(0.0, 360.0, 1.0, \"or_greater\", \"or_less\") var phi    = 0.0
+
+@export_subgroup(\"Scalars\")
+
+@export_range(0.0, 1.0, 0.01, \"or_greater\", \"or_less\") var lambda = 1.0
+@export_range(0.0, 1.0, 0.01, \"or_greater\", \"or_less\") var mu     = 0.0
+
+@export_group(\"Background\")
+
+# sky
+
+@export_subgroup(\"Sky\")
+
+@export var environment : Texture2D
+
+# water
+
+@export_subgroup(\"Water\")
+
+@export var smoothNormals := true
+
+@export var waterLevel := 0.0
+
+@export var amplitude := 0.5
+@export var frequency := 1.
+
+@export_color_no_alpha var waterColor := Color(0.8,0.9,1.0)
+
+@export var water_speed := 80.0
+@export var wave_height := 1.0
+
+@export_range(0.0, 1.0, 0.01) var waterTransparency := 0.95
+
+@export var freqX1 := 2.1
+@export var freqX3 := 1.72
+@export var freqX4 := 2.221
+@export var freqX5 := 10.423
+
+@export var freqZ2 := 2.1
+@export var freqZ3 := 1.0
+@export var freqZ4 := 0.1
+@export var freqZ5 := 1.122
+
+@export var tMult3 := 1.121
+@export var tMult41 := 2.
+@export var tMult42 := 0.437
+@export var tMult5 := 3.269
+ 
+@export var mult1 := 4.5
+@export var mult2 := 4.5
+@export var mult3 := 4.0
+@export var mult4 := 4.0
+@export var mult5 := 3.0
+
+@export_group(\"Lanterns\")
+@export var paper_noise : Texture2D
+@export_color_no_alpha var paper_gradient : Color
+@export_color_no_alpha var dark_paper : Color
+
+@export_range(-10., 10., 0.1) var light_height := 0.0
+@export_color_no_alpha var light_color := Color(1.0, 1.0, 1.0)
+@export_range(0.0, 10.0, 0.1) var light_intensity := 30.
+
+@export var lanternRotationAmount := 3.
+@export var lanternHeightChangeAmount := 0.2
+
+@export_range(0.0, 1.0, 0.01) var flickerSpeed = 0.2
+@export_range(0.0, 20.0, 0.1) var candleWidth = 16.
+
+@export var lanternPositions : PackedVector2Array
+@export var lanternYShift = 0.9;
+
+@export_group(\"Camera\")
+
+## in degrees against north
+@export_range(0.0, 360.0) var azimuth = 0.0
+
+# camera view direction (not position)
+
+const MIN_ELEVATION :=   0.0
+const MAX_ELEVATION :=  90.0
+
+## in degrees against the horizon
+@export_range(MIN_ELEVATION, MAX_ELEVATION) var elevation = 0.0
+
+
+## in meters; in this environment, the camera always looks at the origin
+@export_range(0.0,100.0) var camera_distance := 5.0
+
+const MIN_CAMERA_DISTANCE := 0.1;
+const MAX_CAMERA_DISTANCE := 100.0;
+
+@export_subgroup(\"Interactive Control\")
+
+## in degrees/s
+@export var turn_speed = 60.0
+
+## in m/s
+@export var movement_speed := 5.0
+
+## in degrees / pixel
+@export var mouse_look_speed := 0.2
+
+@export var mouse_wheel_step_factor := 1.5
+
+## vertical field of view, in degrees
+@export var vertical_fov_degrees := 45.0
+
+## how fast the camera moves between preset points
+@export var CAMERA_ANIMATION_TIME := 1.0
+
+@export_group(\"Tone mapper\")
+
+## in f-stops
+@export_range(-10.0, 10.0) var exposure : float = 0.0
+@export_range(0.0, 10.0, 0.01, \"or_greater\") var l_white = 2.0
+
+@export_group(\"Ray marcher\")
+@export_range(0.001,2.0) var step_size := 0.1
+@export var bounding_box_radii := Vector3(1.0, 1.0, 1.0);
+
+
+func _ready():
+	# only if not in tool mode:
+	
+	if not Engine.is_editor_hint():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# trig helpers
+
+func radians(degrees: float) -> float:
+	return degrees / 360.0 * TAU
+
+func dsin(degrees: float) -> float:
+	return sin(radians(degrees));
+
+func dcos(degrees: float) -> float:
+	return cos(radians(degrees));
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta):
+	if not Engine.is_editor_hint(): # process input only when running stand-alone
+	
+		if Input.is_action_just_pressed(\"ui_cancel\"):
+			get_tree().quit()
+		
+		# compute movement updates
+
+		# update look
+		
+		azimuth   = fmod(azimuth + turn_speed * delta * Input.get_axis(\"turn_left\",\"turn_right\"), 360.0)
+		elevation = elevation + turn_speed * delta * Input.get_axis(\"look_down\",\"look_up\")
+		elevation = clamp(elevation, MIN_ELEVATION, MAX_ELEVATION)
+
+		# update movement
+
+		# ... using projections on the ground plane
+		
+		camera_distance += Input.get_axis(\"move_forward\",\"move_backward\") * movement_speed * delta;
+		camera_distance = clamp(camera_distance, MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE);
+		
+	set_shader_parameters();
+	
+func set_shader_parameters():
+	# set shader parameter: aspect ration
+	
+	$Panel.material.set_shader_parameter(\"ASPECT_RATIO\", $Panel.size.x / $Panel.size.y);
+	
+	# set shader parameters: sky
+	$Panel.material.set_shader_parameter(\"environment\", environment)
+
+	# set shader uniforms - camera
+	
+	$Panel.material.set_shader_parameter(\"vFoV_degrees\", vertical_fov_degrees)
+	$Panel.material.set_shader_parameter(\"cameraDistance\", camera_distance)
+	$Panel.material.set_shader_parameter(\"azimuth\", azimuth)
+	$Panel.material.set_shader_parameter(\"elevation\", elevation)
+	
+	# set shader uniforms - water
+	$Panel.material.set_shader_parameter(\"smoothNormals\", smoothNormals)
+	$Panel.material.set_shader_parameter(\"waterLevel\", waterLevel)
+	$Panel.material.set_shader_parameter(\"amplitude\", amplitude)
+	$Panel.material.set_shader_parameter(\"frequency\", frequency)
+	
+	$Panel.material.set_shader_parameter(\"waterColor\", waterColor)
+	
+	$Panel.material.set_shader_parameter(\"water_speed\", water_speed)
+	$Panel.material.set_shader_parameter(\"wave_height\", wave_height)
+	
+	$Panel.material.set_shader_parameter(\"waterTransparency\", waterTransparency)
+
+	$Panel.material.set_shader_parameter(\"freqX1\", freqX1)
+	$Panel.material.set_shader_parameter(\"freqX3\", freqX3)
+	$Panel.material.set_shader_parameter(\"freqX4\", freqX4)
+	$Panel.material.set_shader_parameter(\"freqX5\", freqX5)
+	
+	$Panel.material.set_shader_parameter(\"freqZ2\", freqZ2)
+	$Panel.material.set_shader_parameter(\"freqZ3\", freqZ3)
+	$Panel.material.set_shader_parameter(\"freqZ4\", freqZ4)
+	$Panel.material.set_shader_parameter(\"freqZ5\", freqZ5)
+	
+	$Panel.material.set_shader_parameter(\"tMult3\", tMult3)
+	$Panel.material.set_shader_parameter(\"tMult41\", tMult41)
+	$Panel.material.set_shader_parameter(\"tMult42\", tMult42)
+	$Panel.material.set_shader_parameter(\"tMult5\", tMult5)
+	
+	$Panel.material.set_shader_parameter(\"mult1\", mult1)
+	$Panel.material.set_shader_parameter(\"mult2\", mult2)
+	$Panel.material.set_shader_parameter(\"mult3\", mult3)
+	$Panel.material.set_shader_parameter(\"mult4\", mult4)
+	$Panel.material.set_shader_parameter(\"mult5\", mult5)
+
+	# set shader uniforms - tone mapper
+	$Panel.material.set_shader_parameter(\"exposure\", exposure)
+	$Panel.material.set_shader_parameter(\"L_white\", l_white)
+
+	# set shader uniforms – generic parameters
+	
+	$Panel.material.set_shader_parameter(\"P\", P)
+	$Panel.material.set_shader_parameter(\"Q\", Q)
+	
+	$Panel.material.set_shader_parameter(\"lambda\", lambda)
+	$Panel.material.set_shader_parameter(\"mu\", mu)
+	$Panel.material.set_shader_parameter(\"theta\", theta)
+	$Panel.material.set_shader_parameter(\"phi\", phi)
+	
+	# Lanterns
+	$Panel.material.set_shader_parameter(\"paper_noise\", paper_noise)
+	$Panel.material.set_shader_parameter(\"paper_gradient\", paper_gradient)
+	$Panel.material.set_shader_parameter(\"dark_paper\", dark_paper)
+	
+	$Panel.material.set_shader_parameter(\"light_height\", light_height)
+	$Panel.material.set_shader_parameter(\"light_color\", light_color)
+	$Panel.material.set_shader_parameter(\"light_intensity\", light_intensity)
+	
+	$Panel.material.set_shader_parameter(\"lanternRotationAmount\", lanternRotationAmount)
+	$Panel.material.set_shader_parameter(\"lanternHeightChangeAmount\", lanternHeightChangeAmount)
+	
+	$Panel.material.set_shader_parameter(\"flickerSpeed\", flickerSpeed)
+	$Panel.material.set_shader_parameter(\"candleWidth\", candleWidth)
+	
+	$Panel.material.set_shader_parameter(\"lanternPositions\", lanternPositions)
+	$Panel.material.set_shader_parameter(\"lanternYShift\", lanternYShift)
+	
+	# ray marcher
+	
+	$Panel.material.set_shader_parameter(\"stepSize\",step_size)
+	$Panel.material.set_shader_parameter(\"boundingBoxRadii\", bounding_box_radii)
+
+func set_condition(k: Key):
+	
+	var tween := create_tween()
+	
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.set_parallel(true)
+	
+	match k:
+		KEY_R: # reset camera to salient points
+			
+			if elevation < 5.0 and azimuth < 5.0:
+				tween.tween_property(self, \"elevation\", 25.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 45.0, CAMERA_ANIMATION_TIME)
+			elif 20.0 < elevation and elevation < 30.0 and 40.0 < azimuth and azimuth < 50.0:
+				tween.tween_property(self, \"elevation\", 90.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 0.0, CAMERA_ANIMATION_TIME)
+			elif elevation > 85.0 and azimuth < 5.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 90.0, CAMERA_ANIMATION_TIME)
+			elif elevation < 5.0 and 85.0 < azimuth and azimuth < 95.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 180.0, CAMERA_ANIMATION_TIME)
+			elif elevation < 5.0 and 175.0 < azimuth and azimuth  < 185.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 270.0, CAMERA_ANIMATION_TIME)
+			elif elevation < 5.0 and 265.0 < azimuth and azimuth < 275.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 360.0, CAMERA_ANIMATION_TIME)
+			else:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 0.0, CAMERA_ANIMATION_TIME)
+			
+		KEY_M: # mu
+			if mu >= 1.0:
+				tween.tween_property(self, \"mu\", 0.0, 1.0)
+			else:			
+				tween.tween_property(self, \"mu\", clamp(mu + 0.25, 0.0, 1.0), 0.5)
+
+		KEY_L: # lambda
+			if lambda >= 1.0:
+				tween.tween_property(self, \"lambda\", 0.0, 1.0)
+			else:			
+				tween.tween_property(self, \"lambda\", clamp(lambda + 0.25, 0.0, 1.0), 0.5)
+
+		KEY_P:
+			var image = get_viewport().get_texture().get_image()
+			var time = Time.get_datetime_string_from_system().replace(\":\",\"_\")
+			var filename = \"godot-screenshot_%s.png\" % time
+			
+			image.save_png(filename)
+			print(\"Saved screen in %s\" % filename)
+			# do whatever to make sure the tween does not cause an error
+			tween.tween_property(self, \"lambda\", lambda, 0.0)
+			
+		_:
+			# do whatever to make sure the tween does not cause an error
+			tween.tween_property(self, \"lambda\", lambda, 0.0)
+			
+	
+# for mouse look;
+# see: https://ask.godotengine.org/24094/inputeventmousemotion
+# see: https://docs.godotengine.org/en/stable/classes/class_inputeventmousemotion.html
+
+func _input(event):
+	if ( event is InputEventMouseButton 
+		and (   event.button_index == MOUSE_BUTTON_WHEEL_DOWN
+			 or event.button_index == MOUSE_BUTTON_WHEEL_UP    )):
+		
+		var tween := create_tween()
+		tween.set_trans(Tween.TRANS_CUBIC)
+		tween.set_ease(Tween.EASE_OUT)
+		tween.set_parallel(true)
+	
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			tween.tween_property(self, \"camera_distance\",
+									 clamp(camera_distance * mouse_wheel_step_factor,
+									 MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE),
+									0.25);
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			tween.tween_property(self, \"camera_distance\",
+									 clamp(camera_distance / mouse_wheel_step_factor,
+									 MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE),
+									0.25);
+			
+	if event is InputEventMouseMotion:
+		azimuth = fmod(azimuth + mouse_look_speed * event.relative.x ,360.0);
+		elevation = elevation - mouse_look_speed * event.relative.y;
+		elevation = clamp(elevation, MIN_ELEVATION, MAX_ELEVATION);
+		
+	if event is InputEventKey and event.is_pressed():
+		set_condition(event.get_keycode())
+		
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vpmjg"]
+shader = ExtResource("3_i2osi")
+shader_parameter/P = Vector3(0, 0, 0)
+shader_parameter/Q = Vector3(0, 0.6, 0)
+shader_parameter/lambda = 0.9
+shader_parameter/mu = 1.0
+shader_parameter/ASPECT_RATIO = 1.77778
+shader_parameter/cameraDistance = 30.0
+shader_parameter/azimuth = 185.0
+shader_parameter/elevation = 10.0
+shader_parameter/vFoV_degrees = 45.0
+shader_parameter/smoothNormals = true
+shader_parameter/waterLevel = 0.0
+shader_parameter/amplitude = 0.5
+shader_parameter/frequency = 1.0
+shader_parameter/waterColor = Color(0.8, 0.901961, 1, 1)
+shader_parameter/water_speed = 100.0
+shader_parameter/wave_height = 0.055
+shader_parameter/waterTransparency = 0.8
+shader_parameter/freqX1 = 0.86
+shader_parameter/freqX3 = 1.19
+shader_parameter/freqX4 = 2.41
+shader_parameter/freqX5 = 1.045
+shader_parameter/freqZ2 = 8.13
+shader_parameter/freqZ3 = 6.205
+shader_parameter/freqZ4 = 0.001
+shader_parameter/freqZ5 = 3.345
+shader_parameter/tMult3 = 0.601
+shader_parameter/tMult41 = 3.53
+shader_parameter/tMult42 = 0.607
+shader_parameter/tMult5 = 4.034
+shader_parameter/mult1 = 4.5
+shader_parameter/mult2 = 4.5
+shader_parameter/mult3 = 6.705
+shader_parameter/mult4 = 1.855
+shader_parameter/mult5 = 3.0
+shader_parameter/L_white = 2.2
+shader_parameter/exposure = -1.7
+shader_parameter/reflectionAmount = 0.15
+shader_parameter/reflectionBlend = 5.0
+shader_parameter/paper_gradient = Color(0.439216, 0.317647, 0.168627, 1)
+shader_parameter/dark_paper = Color(0.25098, 0.152941, 0.0941176, 1)
+shader_parameter/light_height = 4.4
+shader_parameter/light_color = Color(1, 0.376471, 0, 1)
+shader_parameter/light_intensity = 5.5
+shader_parameter/lanternRotationAmount = 1.0
+shader_parameter/lanternHeightChangeAmount = 0.5
+shader_parameter/flickerSpeed = 0.95
+shader_parameter/candleWidth = 16.0
+shader_parameter/lanternPositions = PackedVector2Array(9.58, 10.495, 9.73, -3.955, 5.435, 4.125, 3.47, -7.45, -12.87, 6.335, -9.495, 1.965, -3.245, -4.105, -12.47, -3.105, -7.1, 12.995, -2.85, 8.21, 3.435, 13.8, -8.185, -9.18, -4.95, 5.19, 1.465, 10.23, 14.825, -1.805, -0.255, 2.98)
+shader_parameter/lanternYShift = 0.9
+shader_parameter/environment = ExtResource("1_n54wk")
+shader_parameter/paper_noise = ExtResource("2_1d6je")
+
+[node name="Tester" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_fjbdq")
+Q = Vector3(0, 0.6, 0)
+lambda = 0.9
+mu = 1.0
+environment = ExtResource("1_n54wk")
+waterColor = Color(0.8, 0.901961, 1, 1)
+water_speed = 100.0
+wave_height = 0.055
+waterTransparency = 0.8
+freqX1 = 0.86
+freqX3 = 1.19
+freqX4 = 2.41
+freqX5 = 1.045
+freqZ2 = 8.13
+freqZ3 = 6.205
+freqZ4 = 0.001
+freqZ5 = 3.345
+tMult3 = 0.601
+tMult41 = 3.53
+tMult42 = 0.607
+tMult5 = 4.034
+mult3 = 6.705
+mult4 = 1.855
+paper_noise = ExtResource("2_1d6je")
+paper_gradient = Color(0.439216, 0.317647, 0.168627, 1)
+dark_paper = Color(0.25098, 0.152941, 0.0941176, 1)
+light_height = 4.4
+light_color = Color(1, 0.376471, 0, 1)
+light_intensity = 5.5
+lanternRotationAmount = 1.0
+lanternHeightChangeAmount = 0.5
+flickerSpeed = 0.95
+lanternPositions = PackedVector2Array(9.58, 10.495, 9.73, -3.955, 5.435, 4.125, 3.47, -7.45, -12.87, 6.335, -9.495, 1.965, -3.245, -4.105, -12.47, -3.105, -7.1, 12.995, -2.85, 8.21, 3.435, 13.8, -8.185, -9.18, -4.95, 5.19, 1.465, 10.23, 14.825, -1.805, -0.255, 2.98)
+azimuth = 185.0
+elevation = 10.0
+camera_distance = 30.0
+exposure = -1.7
+l_white = 2.2
+step_size = 2.0
+bounding_box_radii = Vector3(1.5, 1.5, 1.5)
+
+[node name="Panel" type="Panel" parent="."]
+material = SubResource("ShaderMaterial_vpmjg")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="License Screen Loader Button" parent="." instance=ExtResource("4_2ix54")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 553.0
+offset_bottom = 31.0
+grow_horizontal = 1
+grow_vertical = 1

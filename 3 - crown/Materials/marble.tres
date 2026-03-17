@@ -1,0 +1,69 @@
+[gd_resource type="ShaderMaterial" load_steps=12 format=3 uid="uid://ctdv1by7s7ht"]
+
+[ext_resource type="Shader" path="res://Shaders/marble.gdshader" id="1_a8bpx"]
+[ext_resource type="FastNoiseLite" uid="uid://bjisb0raq6vge" path="res://Noise/marble_cracks_noise.tres" id="2_10ikc"]
+[ext_resource type="FastNoiseLite" uid="uid://n4fm02njf66t" path="res://Noise/marble_noise.tres" id="3_rso1q"]
+
+[sub_resource type="Gradient" id="Gradient_6ucb3"]
+offsets = PackedFloat32Array(0.131579, 0.309211, 0.375, 0.509868, 0.631579, 0.802632)
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 1, 0.241574, 0.190066, 0.0871746, 1, 0, 0, 0, 1, 0.133196, 0.133196, 0.133196, 1, 0, 0, 0, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_b5hun"]
+in_3d_space = true
+seamless = true
+color_ramp = SubResource("Gradient_6ucb3")
+noise = ExtResource("2_10ikc")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_2j2qh"]
+in_3d_space = true
+seamless = true
+as_normal_map = true
+bump_strength = 4.0
+color_ramp = SubResource("Gradient_6ucb3")
+noise = ExtResource("2_10ikc")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_atvfg"]
+in_3d_space = true
+seamless = true
+color_ramp = SubResource("Gradient_6ucb3")
+noise = ExtResource("2_10ikc")
+
+[sub_resource type="Gradient" id="Gradient_ecxt4"]
+offsets = PackedFloat32Array(0, 0.0416667, 0.525641, 1)
+colors = PackedColorArray(0.702474, 0.641186, 0.650763, 1, 0.708181, 0.628748, 0.628871, 1, 0.890196, 0.882353, 0.882353, 1, 0.699651, 0.699654, 0.699653, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_a8y6n"]
+in_3d_space = true
+seamless = true
+color_ramp = SubResource("Gradient_ecxt4")
+noise = ExtResource("3_rso1q")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_bv1jp"]
+in_3d_space = true
+seamless = true
+as_normal_map = true
+bump_strength = 2.0
+noise = ExtResource("3_rso1q")
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_l3wxo"]
+in_3d_space = true
+seamless = true
+noise = ExtResource("3_rso1q")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_a8bpx")
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 0.1
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/uv1_blend_sharpness = 1.0
+shader_parameter/uv1_scale = Vector3(0.5, 0.5, 0.5)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/noise_scale = 0.0
+shader_parameter/texture_albedo = SubResource("NoiseTexture2D_a8y6n")
+shader_parameter/texture_roughness = SubResource("NoiseTexture2D_l3wxo")
+shader_parameter/texture_normal = SubResource("NoiseTexture2D_bv1jp")
+shader_parameter/cracks_albedo = SubResource("NoiseTexture2D_b5hun")
+shader_parameter/cracks_texture = SubResource("NoiseTexture2D_atvfg")
+shader_parameter/cracks_normal = SubResource("NoiseTexture2D_2j2qh")

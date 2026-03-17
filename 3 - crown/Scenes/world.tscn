@@ -1,0 +1,99 @@
+[gd_scene load_steps=14 format=3 uid="uid://c4j8hambhsg3f"]
+
+[ext_resource type="Script" path="res://Scripts/world.gd" id="1_e5dfc"]
+[ext_resource type="PackedScene" uid="uid://beh4vadplqmol" path="res://Scenes/look_around_camera.tscn" id="1_tox8f"]
+[ext_resource type="Texture2D" uid="uid://tfkr1cm4bnms" path="res://old_room/old_room_4k.hdr" id="1_wxkit"]
+[ext_resource type="PackedScene" uid="uid://clqug273toajx" path="res://Scenes/crown.tscn" id="2_ebs7x"]
+[ext_resource type="PackedScene" uid="uid://bhoioycj5ug6r" path="res://Scenes/pedestal.tscn" id="5_nofuo"]
+[ext_resource type="Script" path="res://Scripts/age_controller.gd" id="7_evjsk"]
+[ext_resource type="Material" uid="uid://ctdv1by7s7ht" path="res://Materials/marble.tres" id="8_h5ycl"]
+[ext_resource type="Material" uid="uid://8cglvbutadqv" path="res://Materials/diamond.tres" id="8_nryiw"]
+[ext_resource type="Material" uid="uid://ckhvtdr4foe82" path="res://Materials/silver.tres" id="9_4cqxb"]
+[ext_resource type="Material" uid="uid://b3nne7gg3jxuf" path="res://Materials/silver_2.tres" id="10_4y0c3"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_3da61"]
+panorama = ExtResource("1_wxkit")
+
+[sub_resource type="Sky" id="Sky_ga236"]
+sky_material = SubResource("PanoramaSkyMaterial_3da61")
+
+[sub_resource type="Environment" id="Environment_8gjtl"]
+background_mode = 2
+sky = SubResource("Sky_ga236")
+tonemap_mode = 2
+
+[node name="World" type="Node3D"]
+script = ExtResource("1_e5dfc")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_8gjtl")
+
+[node name="LookAroundCamera" parent="." instance=ExtResource("1_tox8f")]
+visible = false
+azimuth = 280.0
+elevation = -15.0
+distance = 3.5
+
+[node name="Crown" parent="." instance=ExtResource("2_ebs7x")]
+transform = Transform3D(0.999985, 0, 0, 0, 1, 0, 0, 0, 0.999985, 0, 0.229796, 0)
+subdivision_level = 0
+tip_amount = 7
+bigger_gem_amount = 12
+bigger_gem_segments = 3
+smaller_gem_amount = 35
+smaller_gem_segments = 8
+
+[node name="Pedestal" parent="." instance=ExtResource("5_nofuo")]
+transform = Transform3D(0.906307, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906307, 0, -0.2, 0)
+
+[node name="Directional Lights" type="Node3D" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Directional Lights"]
+transform = Transform3D(0.798473, 0.107744, -0.592311, -0.0956675, 0.994062, 0.0518589, 0.594381, 0.015257, 0.804039, 0, 0, 0)
+light_energy = 0.4
+shadow_enabled = true
+
+[node name="DirectionalLight3D2" type="DirectionalLight3D" parent="Directional Lights"]
+transform = Transform3D(0.546373, 0.181228, 0.817699, -0.1926, 0.977331, -0.0879151, -0.815096, -0.109455, 0.568892, 0, 0, 0)
+light_energy = 0.2
+shadow_enabled = true
+
+[node name="DirectionalLight3D3" type="DirectionalLight3D" parent="Directional Lights"]
+transform = Transform3D(-0.786855, -0.0177775, 0.616882, -0.0589695, 0.997177, -0.0464808, -0.614314, -0.0729509, -0.785682, 0, 0, 0)
+light_energy = 0.05
+shadow_enabled = true
+
+[node name="Omni Lights" type="Node3D" parent="."]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Omni Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.51313, 1.70221, 1.88371)
+light_color = Color(100, 1, 1, 1)
+light_energy = 0.0
+omni_attenuation = 7.5
+
+[node name="OmniLight3D2" type="OmniLight3D" parent="Omni Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.67751, 1.70221, 3.64559)
+light_color = Color(0, 100, 1, 1)
+light_energy = 0.0
+omni_attenuation = 7.5
+
+[node name="OmniLight3D3" type="OmniLight3D" parent="Omni Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.115197, 1.70221, -3.81526)
+light_color = Color(0, 1, 100, 1)
+light_energy = 0.0
+omni_attenuation = 7.5
+
+[node name="ReflectionProbe" type="ReflectionProbe" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.191522, 0)
+update_mode = 1
+max_distance = 25.0
+interior = true
+enable_shadows = true
+cull_mask = 1048063
+
+[node name="AgeController" type="Node3D" parent="."]
+script = ExtResource("7_evjsk")
+diamond_material = ExtResource("8_nryiw")
+marble_material = ExtResource("8_h5ycl")
+silver_material = ExtResource("9_4cqxb")
+silver2_material = ExtResource("10_4y0c3")

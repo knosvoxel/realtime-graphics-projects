@@ -1,0 +1,18 @@
+[gd_resource type="NoiseTexture2D" load_steps=3 format=3 uid="uid://dg0dsjytnvedk"]
+
+[sub_resource type="Gradient" id="Gradient_pc8d0"]
+offsets = PackedFloat32Array(0, 0.996364)
+colors = PackedColorArray(0.86777, 0.599899, 0.371338, 1, 0.431509, 0.236209, 0.0549292, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_pighc"]
+noise_type = 0
+frequency = 0.0087
+fractal_type = 0
+fractal_lacunarity = 11.59
+domain_warp_enabled = true
+domain_warp_type = 1
+
+[resource]
+seamless = true
+color_ramp = SubResource("Gradient_pc8d0")
+noise = SubResource("FastNoiseLite_pighc")

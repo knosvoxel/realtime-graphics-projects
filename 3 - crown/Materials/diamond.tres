@@ -1,0 +1,98 @@
+[gd_resource type="ShaderMaterial" load_steps=15 format=3 uid="uid://8cglvbutadqv"]
+
+[ext_resource type="Shader" path="res://Shaders/diamond.gdshader" id="1_nua0p"]
+[ext_resource type="Texture2D" uid="uid://dib28lp1g6md3" path="res://Noise/age_offset_noise.tres" id="2_dmg1l"]
+[ext_resource type="NoiseTexture3D" uid="uid://b3jxwqqn6nd2p" path="res://Noise/displacement_noise.tres" id="3_jhgur"]
+[ext_resource type="Texture2D" uid="uid://clleaf1m83k1v" path="res://Noise/diamond_noise.tres" id="4_xydfb"]
+
+[sub_resource type="Gradient" id="Gradient_1chlm"]
+colors = PackedColorArray(0.41598, 0.41598, 0.41598, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_mt83y"]
+noise_type = 2
+frequency = 0.0219
+fractal_type = 0
+fractal_gain = 0.37
+fractal_weighted_strength = 0.37
+cellular_return_type = 0
+domain_warp_type = 2
+domain_warp_frequency = 5.975
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_i4uss"]
+seamless = true
+color_ramp = SubResource("Gradient_1chlm")
+noise = SubResource("FastNoiseLite_mt83y")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_w6k6p"]
+noise_type = 2
+frequency = 0.0219
+fractal_lacunarity = 1.2
+fractal_gain = 1.0
+cellular_return_type = 0
+domain_warp_type = 2
+domain_warp_amplitude = 16.0
+domain_warp_frequency = 5.975
+domain_warp_fractal_type = 0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ycymy"]
+seamless = true
+color_ramp = SubResource("Gradient_1chlm")
+noise = SubResource("FastNoiseLite_w6k6p")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_mxla6"]
+noise_type = 2
+frequency = 0.0219
+fractal_type = 0
+fractal_gain = 0.37
+fractal_weighted_strength = 0.37
+cellular_return_type = 0
+domain_warp_type = 2
+domain_warp_amplitude = 16.0
+domain_warp_frequency = 5.975
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_26o1r"]
+seamless = true
+as_normal_map = true
+noise = SubResource("FastNoiseLite_mxla6")
+
+[sub_resource type="Gradient" id="Gradient_pk76d"]
+offsets = PackedFloat32Array(0, 0.177632)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_kbcys"]
+noise_type = 2
+frequency = 0.0219
+fractal_lacunarity = 1.2
+fractal_gain = 1.0
+cellular_return_type = 0
+domain_warp_type = 2
+domain_warp_amplitude = 16.0
+domain_warp_frequency = 5.975
+domain_warp_fractal_type = 0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_4v7vw"]
+seamless = true
+color_ramp = SubResource("Gradient_pk76d")
+noise = SubResource("FastNoiseLite_kbcys")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nua0p")
+shader_parameter/color = Color(0.760784, 0.819608, 0.972549, 1)
+shader_parameter/transparency = 0.75
+shader_parameter/roughness = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 7.6e-07
+shader_parameter/normal_depth = 5.0
+shader_parameter/uv1_blend_sharpness = 0.933033
+shader_parameter/uv1_scale = Vector3(4, 4, 4)
+shader_parameter/uv1_offset = Vector3(0.605, 0, 0.595)
+shader_parameter/caustic_scalar = 0.015
+shader_parameter/noise_scale = 0.0
+shader_parameter/rotation = 0.0
+shader_parameter/texture_albedo = SubResource("NoiseTexture2D_i4uss")
+shader_parameter/texture_albedo_noisy = SubResource("NoiseTexture2D_ycymy")
+shader_parameter/texture_roughness = ExtResource("4_xydfb")
+shader_parameter/texture_roughness_noisy = SubResource("NoiseTexture2D_4v7vw")
+shader_parameter/texture_normal = SubResource("NoiseTexture2D_26o1r")
+shader_parameter/displacement_noise = ExtResource("3_jhgur")
+shader_parameter/age_offset_noise = ExtResource("2_dmg1l")

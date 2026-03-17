@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://dqfj35atiav2w"]
+
+[ext_resource type="PackedScene" uid="uid://c4j8hambhsg3f" path="res://Scenes/world.tscn" id="1_ui0ym"]
+[ext_resource type="PackedScene" uid="uid://crh8287e4k243" path="res://Scenes/ui.tscn" id="2_yy8kt"]
+
+[node name="Main" type="Node"]
+
+[node name="World" parent="." instance=ExtResource("1_ui0ym")]
+
+[node name="UI" parent="." instance=ExtResource("2_yy8kt")]
+mouse_filter = 1
+mouse_force_pass_scroll_events = false
+
+[connection signal="age_value_changed" from="UI" to="World" method="_on_ui_age_value_changed"]
+[connection signal="crown_rotation_changed" from="UI" to="World" method="_on_ui_crown_rotation_changed"]
+[connection signal="crown_rotation_enabled" from="UI" to="World" method="_on_ui_crown_rotation_enabled"]
+[connection signal="crown_rotation_speed_changed" from="UI" to="World" method="_on_ui_crown_rotation_speed_changed"]
+[connection signal="lights_enabled" from="UI" to="World" method="_on_ui_lights_enabled"]

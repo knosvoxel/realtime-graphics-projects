@@ -1,0 +1,51 @@
+[gd_resource type="ShaderMaterial" load_steps=10 format=3 uid="uid://b3nne7gg3jxuf"]
+
+[ext_resource type="Shader" path="res://Shaders/silver.gdshader" id="1_tjsfs"]
+[ext_resource type="FastNoiseLite" uid="uid://dgkh0r28qex5t" path="res://Noise/silver_dirt_noise.tres" id="2_is2da"]
+[ext_resource type="NoiseTexture3D" uid="uid://b3jxwqqn6nd2p" path="res://Noise/displacement_noise.tres" id="3_abtw7"]
+
+[sub_resource type="Gradient" id="Gradient_6u26q"]
+offsets = PackedFloat32Array(0.66, 1)
+colors = PackedColorArray(0.330646, 0.32065, 0.303987, 1, 0.407145, 0.395654, 0.3765, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_g3wvo"]
+in_3d_space = true
+seamless = true
+color_ramp = SubResource("Gradient_6u26q")
+noise = ExtResource("2_is2da")
+
+[sub_resource type="Gradient" id="Gradient_tytew"]
+offsets = PackedFloat32Array(0.365132, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_d0es1"]
+in_3d_space = true
+seamless = true
+as_normal_map = true
+bump_strength = 5.0
+color_ramp = SubResource("Gradient_tytew")
+noise = ExtResource("2_is2da")
+
+[sub_resource type="Gradient" id="Gradient_i3nhs"]
+offsets = PackedFloat32Array(0.302632, 1)
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_3sd46"]
+in_3d_space = true
+seamless = true
+color_ramp = SubResource("Gradient_i3nhs")
+noise = ExtResource("2_is2da")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_tjsfs")
+shader_parameter/metallic = 1.0
+shader_parameter/roughness = 0.224
+shader_parameter/roughness_tex_amount = 1.0
+shader_parameter/albedo = Color(0.865938, 0.872235, 0.98417, 1)
+shader_parameter/uv1_blend_sharpness = 1.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = null
+shader_parameter/noise_scale = 0.0
+shader_parameter/texture_roughness = SubResource("NoiseTexture2D_3sd46")
+shader_parameter/texture_normal = SubResource("NoiseTexture2D_d0es1")
+shader_parameter/dirt_texture = SubResource("NoiseTexture2D_g3wvo")
+shader_parameter/displacement_noise = ExtResource("3_abtw7")

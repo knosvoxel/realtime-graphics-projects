@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=4 uid="uid://rmmwquxadq4a"]
+
+[ext_resource type="Script" path="res://Scripts/bird.gd" id="1_4cq8w"]
+[ext_resource type="Material" uid="uid://bvemxe8wqvdu7" path="res://Materials/bird.tres" id="1_xivy5"]
+[ext_resource type="Script" path="res://Scripts/bird_mesh.gd" id="3_xftuk"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cve56"]
+radius = 0.196861
+height = 1.39532
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1gfuf"]
+_surfaces = [{
+"aabb": AABB(-1.9, 0, -1.5, 2.65, 0.5, 3),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 30,
+"vertex_data": PackedByteArray("AABAP5qZGT4AAAAAAAAAP83MzD4AAAAAAAAAAAAAAAAAAAAAAAAAP83MzD4AAAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAADAv83MzD4AAAAAAAAAvwAAAAAAAAAAAACAPgAAgD4AAAAAAACAvgAAgD4AAAAAAACAPgAAgD4AAIC+AACAPgAAgD4AAIC+AACAvgAAgD4AAAAAAAAAAAAAgD4AAMC/AACAvgAAgD4AAAAAAACAPgAAgD4AAAAAAACAPgAAgD4AAIA+AACAvgAAgD4AAAAAAACAPgAAgD4AAIA+AAAAAAAAgD4AAMA/AACAv83MzD4AAAAAMzPzv83MzD4AAAAAZmbmv83MzD4zM7O+MzPzv83MzD4AAAAAAACAv83MzD4AAAAAZmbmv83MzD4zM7M+//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_so6ai"]
+radius = 5.0
+
+[node name="Bird" type="CharacterBody3D"]
+transform = Transform3D(0.999952, 0, 0, 0, 0.999946, 0, 0, 0, 0.999949, 0, 0, 0)
+collision_layer = 4
+collision_mask = 13
+velocity = Vector3(0.44616, -0.243749, -0.86112)
+script = ExtResource("1_4cq8w")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.91069e-15, 4.37114e-08, 1, 1, -4.37114e-08, 0, 4.37114e-08, 1, -4.37114e-08, 9.58542e-09, 0.122898, -0.219289)
+shape = SubResource("CapsuleShape3D_cve56")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(-2.18557e-08, 0, -0.5, 0, 0.5, 0, 0.5, 0, -2.18557e-08, 0, 0, 0)
+mesh = SubResource("ArrayMesh_1gfuf")
+surface_material_override/0 = ExtResource("1_xivy5")
+script = ExtResource("3_xftuk")
+
+[node name="RayCast3D" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.105137, 0)
+target_position = Vector3(0, 0, 0)
+
+[node name="Line Of Sight" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 7
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Line Of Sight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02084e-08, 0.13761, 0.233542)
+shape = SubResource("SphereShape3D_so6ai")
+
+[connection signal="body_entered" from="Line Of Sight" to="." method="_on_line_of_sight_body_entered"]

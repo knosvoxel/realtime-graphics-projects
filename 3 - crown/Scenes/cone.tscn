@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=4 uid="uid://c4y5x256ro452"]
+
+[ext_resource type="Script" path="res://Scripts/cone.gd" id="1_1d2ks"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ntrys"]
+_surfaces = [{
+"aabb": AABB(-0.984808, 0, -0.939693, 1.96962, 1, 1.93969),
+"format": 34359742471,
+"index_count": 27,
+"index_data": PackedByteArray("AAABAAIAAgADAAQABAAFAAYABgAHAAgACAAJAAoACgALAAwADAANAA4ADgAPABAAEAARAAAA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("AAAAAAAAAAAAAIA/AAAAAAAAgD8AAAAAu40kPwAAAAB9G0Q/AAAAAAAAgD8AAAAAXBx8PwAAAADU0DE+AAAAAAAAgD8AAAAA17NdPwAAAAAAAAC/AAAAAAAAgD8AAAAARB2vPgAAAACyj3C/AAAAAAAAgD8AAAAARB2vvgAAAACyj3C/AAAAAAAAgD8AAAAA17NdvwAAAAAAAAC/AAAAAAAAgD8AAAAAXBx8vwAAAADU0DE+AAAAAAAAgD8AAAAAu40kvwAAAAB9G0Q/AAAAAAAAgD8AAAAA/3//v1RVqar/f/+/VFWpqieiIrX2OU/BJ6IitfY5T8Fluky7JlKv0mW6TLsmUq/S5ckl0VpNgtvlySXRWk2C2+bHz+znIUOV5sfP7OchQ5UYOM/sii4ZmRg4z+yKLhmZGTYl0Xc+eqYZNiXRdz56pplFTLt6XEGqmUVMu3pcQarXXSK1uGkDpdddIrW4aQOl")
+}]
+
+[node name="Cone" type="MeshInstance3D"]
+mesh = SubResource("ArrayMesh_ntrys")
+script = ExtResource("1_1d2ks")
+num_segments = 9

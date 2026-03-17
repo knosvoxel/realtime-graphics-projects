@@ -1,0 +1,196 @@
+[gd_resource type="ShaderMaterial" load_steps=36 format=3 uid="uid://crk6jw5q5n1da"]
+
+[ext_resource type="Shader" path="res://Shaders/elements_donut.gdshader" id="1_pj2jj"]
+
+[sub_resource type="Gradient" id="Gradient_l2dlb"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_81url"]
+noise_type = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_hq0bv"]
+seamless = true
+color_ramp = SubResource("Gradient_l2dlb")
+noise = SubResource("FastNoiseLite_81url")
+
+[sub_resource type="Gradient" id="Gradient_bthyn"]
+colors = PackedColorArray(0, 0, 0, 0, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_dnco3"]
+noise_type = 3
+frequency = 0.0024
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_81r6t"]
+seamless = true
+color_ramp = SubResource("Gradient_bthyn")
+noise = SubResource("FastNoiseLite_dnco3")
+
+[sub_resource type="Gradient" id="Gradient_2nwub"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.620513)
+colors = PackedColorArray(1, 1, 0, 1, 1, 1, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_v8wm8"]
+noise_type = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_plf7f"]
+seamless = true
+color_ramp = SubResource("Gradient_2nwub")
+noise = SubResource("FastNoiseLite_v8wm8")
+
+[sub_resource type="Gradient" id="Gradient_kc3tj"]
+offsets = PackedFloat32Array(0.461538, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_hpwyx"]
+noise_type = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_2ovgv"]
+seamless = true
+color_ramp = SubResource("Gradient_kc3tj")
+noise = SubResource("FastNoiseLite_hpwyx")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_vctm5"]
+noise_type = 2
+seed = 155
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ntthn"]
+in_3d_space = true
+seamless = true
+noise = SubResource("FastNoiseLite_vctm5")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ml6js"]
+noise_type = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_i24kx"]
+seamless = true
+as_normal_map = true
+bump_strength = 32.0
+noise = SubResource("FastNoiseLite_ml6js")
+
+[sub_resource type="Gradient" id="Gradient_nfs53"]
+offsets = PackedFloat32Array(0.469231, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_nos0i"]
+noise_type = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_wrfhb"]
+color_ramp = SubResource("Gradient_nfs53")
+noise = SubResource("FastNoiseLite_nos0i")
+
+[sub_resource type="Gradient" id="Gradient_4ltlm"]
+offsets = PackedFloat32Array(0, 0.871671)
+colors = PackedColorArray(0.151276, 0.151276, 0.151276, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_y7j6q"]
+frequency = 0.0368
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_a625e"]
+seamless = true
+color_ramp = SubResource("Gradient_4ltlm")
+noise = SubResource("FastNoiseLite_y7j6q")
+
+[sub_resource type="Gradient" id="Gradient_x64hn"]
+offsets = PackedFloat32Array(0.00733496, 0.997555)
+colors = PackedColorArray(0.123863, 0.123859, 0.105449, 1, 0.338755, 0.232971, 0.156663, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_n1ije"]
+noise_type = 4
+frequency = 0.0057
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_o6sc7"]
+seamless = true
+color_ramp = SubResource("Gradient_x64hn")
+noise = SubResource("FastNoiseLite_n1ije")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_43qrv"]
+noise_type = 4
+frequency = 0.0057
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_sjda1"]
+seamless = true
+as_normal_map = true
+bump_strength = 16.0
+noise = SubResource("FastNoiseLite_43qrv")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_3awh0"]
+frequency = 0.0368
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_bwjml"]
+noise = SubResource("FastNoiseLite_3awh0")
+
+[sub_resource type="Gradient" id="Gradient_x1jdn"]
+offsets = PackedFloat32Array(0, 0.357143, 0.603175, 0.849206, 1)
+colors = PackedColorArray(0, 0.27451, 0.886275, 1, 0.0768239, 0.237024, 0.45051, 1, 0.102658, 0.369347, 0.526764, 1, 0.107041, 0.527333, 0.768653, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_f73bn"]
+noise_type = 3
+frequency = 0.0041
+fractal_type = 2
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_de6ym"]
+width = 1024
+height = 1024
+seamless = true
+normalize = false
+color_ramp = SubResource("Gradient_x1jdn")
+noise = SubResource("FastNoiseLite_f73bn")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_73cf3"]
+noise_type = 3
+frequency = 0.0041
+fractal_type = 2
+domain_warp_enabled = true
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_jreju"]
+as_normal_map = true
+bump_strength = 4.0
+noise = SubResource("FastNoiseLite_73cf3")
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pj2jj")
+shader_parameter/L_white = 1.0
+shader_parameter/exposure = 0.0
+shader_parameter/uv1_blend_sharpness = 1.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = null
+shader_parameter/deep_water_color = Color(0.00784314, 0.0235294, 0.027451, 1)
+shader_parameter/wave_speed = 0.01
+shader_parameter/wave_height = 0.02
+shader_parameter/water_roughness = 0.0
+shader_parameter/depth_scale = 1.265
+shader_parameter/beers_law = 0.205
+shader_parameter/water_transparency = 0.2
+shader_parameter/basic_fresnel = 0.805
+shader_parameter/refraction = 0.165
+shader_parameter/refraction_texture_channel = Vector4(-5, 0, 0, 0)
+shader_parameter/magma_roughness = 1.0
+shader_parameter/magma_specular = 0.5
+shader_parameter/magma_metallic = 1.0
+shader_parameter/magma_emission = Color(0.92549, 0.196078, 0, 1)
+shader_parameter/magma_emission_energy = 3.68
+shader_parameter/magma_normal_scale = 1.0
+shader_parameter/magma_displacement_scale = 0.2
+shader_parameter/magma_time_scale = 0.015
+shader_parameter/rock_roughness = 1.0
+shader_parameter/rock_normal_scale = 1.0
+shader_parameter/rock_displacement_scale = 3.595
+shader_parameter/air_time_scale = 0.025
+shader_parameter/air_displacement_scale = 0.205
+shader_parameter/element_distribution_texture = SubResource("NoiseTexture2D_plf7f")
+shader_parameter/water_noise = SubResource("NoiseTexture2D_de6ym")
+shader_parameter/water_normal_noise = SubResource("NoiseTexture2D_jreju")
+shader_parameter/ripple_texture = SubResource("NoiseTexture2D_a625e")
+shader_parameter/texture_refraction = SubResource("NoiseTexture2D_bwjml")
+shader_parameter/magma_noise = SubResource("NoiseTexture2D_ntthn")
+shader_parameter/magma_roughness_texture = SubResource("NoiseTexture2D_wrfhb")
+shader_parameter/magma_emission_texture = SubResource("NoiseTexture2D_2ovgv")
+shader_parameter/magma_normal_noise = SubResource("NoiseTexture2D_i24kx")
+shader_parameter/rock_noise = SubResource("NoiseTexture2D_o6sc7")
+shader_parameter/rock_normal_noise = SubResource("NoiseTexture2D_sjda1")
+shader_parameter/air_noise_1 = SubResource("NoiseTexture2D_hq0bv")
+shader_parameter/air_noise_2 = SubResource("NoiseTexture2D_81r6t")

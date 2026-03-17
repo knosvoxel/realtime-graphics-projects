@@ -1,0 +1,125 @@
+[gd_scene load_steps=4 format=3 uid="uid://crh8287e4k243"]
+
+[ext_resource type="Script" path="res://Scripts/ui.gd" id="1_t0q2f"]
+[ext_resource type="PackedScene" uid="uid://df52fqkkdq2te" path="res://licenser/license_screen_loader_button.tscn" id="2_41qtn"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_gvx7g"]
+font_color = Color(0.155339, 0.0969892, 0.0456147, 1)
+
+[node name="UI" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1600.0
+offset_bottom = 900.0
+script = ExtResource("1_t0q2f")
+
+[node name="Settings" type="MarginContainer" parent="."]
+layout_mode = 2
+offset_right = 417.0
+offset_bottom = 223.0
+mouse_filter = 0
+mouse_force_pass_scroll_events = false
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_bottom = 25
+
+[node name="Background" type="ColorRect" parent="Settings"]
+layout_mode = 2
+color = Color(0.886275, 0.72549, 0.592157, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Settings"]
+layout_mode = 2
+mouse_filter = 0
+
+[node name="Title" type="MarginContainer" parent="Settings/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 25
+
+[node name="Label" type="Label" parent="Settings/VBoxContainer/Title"]
+layout_mode = 2
+text = "Settings"
+label_settings = SubResource("LabelSettings_gvx7g")
+
+[node name="Settings" type="MarginContainer" parent="Settings/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 25
+
+[node name="GridContainer" type="GridContainer" parent="Settings/VBoxContainer/Settings"]
+layout_mode = 2
+columns = 2
+
+[node name="Age" type="Label" parent="Settings/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+text = "Age:"
+label_settings = SubResource("LabelSettings_gvx7g")
+
+[node name="AgeSlider" type="HSlider" parent="Settings/VBoxContainer/Settings/GridContainer"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+
+[node name="Lights Enabled" type="Label" parent="Settings/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+text = "Lights Enabled?:"
+label_settings = SubResource("LabelSettings_gvx7g")
+
+[node name="Lights Enabled Checkbox" type="CheckBox" parent="Settings/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+button_pressed = true
+
+[node name="Crown Rotation Enabled" type="Label" parent="Settings/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+text = "Automatic Crown Rotation:"
+label_settings = SubResource("LabelSettings_gvx7g")
+
+[node name="Crown Rotation Enabled Checkbox" type="CheckBox" parent="Settings/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Crown Rotation Speed" type="Label" parent="Settings/VBoxContainer/Settings/GridContainer"]
+visible = false
+layout_mode = 2
+text = "Rotation Speed:"
+label_settings = SubResource("LabelSettings_gvx7g")
+
+[node name="CrownRotationSpeedSlider" type="HSlider" parent="Settings/VBoxContainer/Settings/GridContainer"]
+visible = false
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 32.0
+step = 0.1
+
+[node name="Crown Rotation" type="Label" parent="Settings/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+text = "Manual Rotation Angle:"
+label_settings = SubResource("LabelSettings_gvx7g")
+
+[node name="CrownRotationSlider" type="HSlider" parent="Settings/VBoxContainer/Settings/GridContainer"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 360.0
+step = 0.1
+
+[node name="License Screen Loader Button" parent="." instance=ExtResource("2_41qtn")]
+layout_mode = 1
+offset_left = -372.0
+offset_right = 372.0
+
+[connection signal="value_changed" from="Settings/VBoxContainer/Settings/GridContainer/AgeSlider" to="." method="_on_age_slider_value_changed"]
+[connection signal="toggled" from="Settings/VBoxContainer/Settings/GridContainer/Lights Enabled Checkbox" to="." method="_on_lights_enabled_checkbox_toggled"]
+[connection signal="toggled" from="Settings/VBoxContainer/Settings/GridContainer/Crown Rotation Enabled Checkbox" to="." method="_on_crown_rotation_enabled_checkbox_toggled"]
+[connection signal="value_changed" from="Settings/VBoxContainer/Settings/GridContainer/CrownRotationSpeedSlider" to="." method="_on_crown_rotation_speed_slider_value_changed"]
+[connection signal="value_changed" from="Settings/VBoxContainer/Settings/GridContainer/CrownRotationSlider" to="." method="_on_crown_rotation_slider_value_changed"]

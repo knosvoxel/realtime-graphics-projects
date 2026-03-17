@@ -1,0 +1,703 @@
+[gd_scene load_steps=18 format=3 uid="uid://hvoagqtln2c4"]
+
+[ext_resource type="Shader" path="res://tester.gdshader" id="1_241pq"]
+[ext_resource type="PackedScene" uid="uid://df52fqkkdq2te" path="res://licenser/license_screen_loader_button.tscn" id="2_2t6nh"]
+
+[sub_resource type="GDScript" id="GDScript_fjbdq"]
+script/source = "@tool
+
+extends Control
+
+# generic shader parameters
+# the rationale is: building the user interface once for
+# a generic set of parameters permits much faster iteration
+
+@export_group(\"Generic Shader Parameters\")
+
+@export_subgroup(\"Scalars\")
+
+@export_range(0.0, 1.0, 0.01, \"or_greater\", \"or_less\") var lambda = 1.0
+
+@export_group(\"Background\")
+
+# sky
+
+@export_subgroup(\"Sky\")
+
+@export_range(0.0, 24.0, 0.01) var time_of_day : float = .5
+@export var sun_time_offset : float = 17.
+@export var day_cycle : bool = false
+@export var time_speed : float = 1.
+
+var zenith_color : Color = Color(0.2,0.3,0.5)
+var horizon_color : Color = Color(0.2,0.45,0.75)
+
+@export_color_no_alpha var sun_color : Color = Color(1.0, 1.0, 1.0)
+@export_color_no_alpha var moon_color : Color = Color(1.0, 1.0, 1.0)
+@export var sun_direction := Vector3(0.7,0.7,-0.7) # normalized in shader
+@export_range(0.0, 10.0,0.01, \"or_greater\") var sun_radius_degrees : float = 0.5
+
+@export var sun_brightness := 5.
+@export var moon_visibility := 5.
+
+@export_color_no_alpha var sun_set_zenith_color : Color = Color(1.0, 1.0, 1.0)
+@export_color_no_alpha var sun_set_horizon_color : Color = Color(1.0, 1.0, 1.0)
+@export var sun_set_moon_visibility := 3.5
+
+@export_color_no_alpha var sun_rise_zenith_color : Color = Color(1.0, 1.0, 1.0)
+@export_color_no_alpha var sun_rise_horizon_color : Color = Color(1.0, 1.0, 1.0)
+@export var sun_rise_moon_visibility := 3.5
+
+@export_color_no_alpha var night_zenith_color : Color = Color(1.0, 1.0, 1.0)
+@export_color_no_alpha var night_horizon_color : Color = Color(1.0, 1.0, 1.0)
+@export var night_moon_visibility := 5.0
+
+@export_color_no_alpha var day_zenith_color : Color = Color(1.0, 1.0, 1.0)
+@export_color_no_alpha var day_horizon_color : Color = Color(1.0, 1.0, 1.0)
+@export var day_moon_visibility := 1.0
+
+@export_subgroup(\"Clouds\")
+
+@export_range(0.0, 1.0, 0.01) var cloud_density : float
+
+var cloud_texture : NoiseTexture2D
+
+@export_color_no_alpha var sun_set_cloud_color_1 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var sun_set_cloud_color_2 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var sun_set_cloud_color_3 : Color = Color(0.0, 0.0, 0.0)
+
+@export_color_no_alpha var sun_rise_cloud_color_1 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var sun_rise_cloud_color_2 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var sun_rise_cloud_color_3 : Color = Color(0.0, 0.0, 0.0)
+
+@export_color_no_alpha var night_cloud_color_1 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var night_cloud_color_2 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var night_cloud_color_3 : Color = Color(0.0, 0.0, 0.0)
+
+@export_color_no_alpha var day_cloud_color_1 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var day_cloud_color_2 : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var day_cloud_color_3 : Color = Color(0.0, 0.0, 0.0)
+
+# fog
+
+@export_subgroup(\"Fog\")
+var fog_color : Color = Color(0.5, 0.6, 0.7)
+var fog_color_at_sun : Color = Color(1.0, 0.9, 0.7)
+
+
+@export_range(0.0, 10.0, 0.01) var fog_height : float = 0.15
+@export_range(0.0, 10.0, 0.01) var fog_density_falloff : float = 2.
+
+@export_color_no_alpha var sun_set_fog_color : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var sun_set_fog_color_at_sun : Color = Color(0.0, 0.0, 0.0)
+#var sun_set_fog_density
+
+@export_color_no_alpha var sun_rise_fog_color : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var sun_rise_fog_color_at_sun : Color = Color(0.0, 0.0, 0.0)
+#var sun_rise_fog_density
+
+@export_color_no_alpha var night_fog_color : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var night_fog_color_at_sun : Color = Color(0.0, 0.0, 0.0)
+#var night_fog_density
+
+@export_color_no_alpha var day_fog_color : Color = Color(0.0, 0.0, 0.0)
+@export_color_no_alpha var day_fog_color_at_sun : Color = Color(0.0, 0.0, 0.0)
+#var day_fog_density
+
+# ground
+
+@export_group(\"Camera\")
+
+## in degrees against north
+@export_range(0.0, 360.0) var azimuth = 0.0
+
+# camera view direction (not position)
+
+const MIN_ELEVATION :=  -90.0
+const MAX_ELEVATION :=  90.0
+
+## in degrees against the horizon
+@export_range(MIN_ELEVATION, MAX_ELEVATION) var elevation = 0.0
+
+
+## in meters; in this environment, the camera always looks at the origin
+
+@export var camera_position := Vector3(0.0, 0.1, 0.0)
+
+@export_subgroup(\"Interactive Control\")
+
+## in degrees/s
+@export var turn_speed = 60.0
+
+## in m/s
+@export var movement_speed := 5.0
+
+## in degrees / pixel
+@export var mouse_look_speed := 0.2
+
+@export var mouse_wheel_step_factor := 1.5
+
+## vertical field of view, in degrees
+@export var vertical_fov_degrees := 45.0
+
+## how fast the camera moves between preset points
+@export var CAMERA_ANIMATION_TIME := 1.0
+
+@export var perspective := true
+@export_range(0.01, 0.5, 0.01) var ortho_scale := .1
+
+@export_group(\"Tone mapper\")
+
+## in f-stops
+@export_range(-10.0, 10.0) var exposure : float = 0.0
+@export_range(0.0, 10.0, 0.01, \"or_greater\") var l_white = 2.0
+
+@export_group(\"Ray marcher\")
+@export_range(0.001,2.0) var step_size := 0.1
+
+@export_group(\"Normals\")
+@export var display_normals := false
+@export var display_normal_sphere := false
+
+## Only works if \"display_normal_sphere\" is set to true
+@export var normal_sphere_pos := Vector3(0.0, 0.0, 0.0)
+
+@export_group(\"Height Contour Lines\")
+
+## Disable \"persective\" in Camera properties for correct display
+@export var enable_height_contour_lines := false
+
+func _ready():
+	# only if not in tool mode:
+	
+	if not Engine.is_editor_hint():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# trig helpers
+
+func radians(degrees: float) -> float:
+	return degrees / 360.0 * TAU
+
+func dsin(degrees: float) -> float:
+	return sin(radians(degrees));
+
+func dcos(degrees: float) -> float:
+	return cos(radians(degrees));
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta):
+	if not Engine.is_editor_hint(): # process input only when running stand-alone
+	
+		if Input.is_action_just_pressed(\"ui_cancel\"):
+			get_tree().quit()
+		
+		# compute movement updates
+
+		# update look
+		
+		azimuth   = fmod(azimuth + turn_speed * delta * Input.get_axis(\"turn_left\",\"turn_right\"), 360.0)
+		elevation = elevation + turn_speed * delta * Input.get_axis(\"look_down\",\"look_up\")
+		elevation = clamp(elevation, MIN_ELEVATION, MAX_ELEVATION)
+
+		var forward := Vector3(dsin(azimuth), 0.0, -dcos(azimuth))
+		var right   := Vector3(dcos(azimuth), 0.0, dsin(azimuth))
+		
+		var movement_update : Vector2 = movement_speed * delta * \\
+			Input.get_vector(\"move_left\",\"move_right\",\"move_backward\",\"move_forward\")
+			
+		camera_position += movement_update.y * forward
+		camera_position += movement_update.x * right
+		
+	calculate_sun_parameters(delta)
+	set_shader_parameters();
+
+func calculate_sun_position(time_of_day):
+	var time_normalized : float = (time_of_day + sun_time_offset) / 24.
+
+	var azimuth = TAU * time_normalized
+	
+	var max_elevation = radians(45)
+	var elevation = max_elevation * sin(TAU * time_normalized)
+
+	var x = cos(elevation) * cos(azimuth)
+	var y = sin(elevation)
+	var z = cos(elevation) * sin(azimuth)
+
+	return Vector3(x, y, z)
+
+func calculate_sun_parameters(delta):
+	if (day_cycle): 
+		time_of_day = fmod(time_of_day + delta * time_speed, 24.)
+
+	sun_direction = calculate_sun_position(time_of_day)
+
+	var hour_fract = fposmod(time_of_day, 1.0)
+
+	cloud_texture = $Panel.material.get_shader_parameter(\"cloudTexture\")
+	var cloud_color_gradient : Gradient = cloud_texture.color_ramp
+	var cloud_color_1 : Color = cloud_color_gradient.get_color(0)
+	var cloud_color_2 : Color = cloud_color_gradient.get_color(1)
+	var cloud_color_3 : Color = cloud_color_gradient.get_color(2)
+	var cloud_gradient_offset_1 : float = cloud_color_gradient.get_offset(0)
+
+	match true:
+		# Day to Sun Set
+		_ when time_of_day >= 16.5 && time_of_day < 17.5:
+			if time_of_day < 17.:
+				hour_fract -= .5
+			else:
+				hour_fract += .5
+			
+			zenith_color = day_zenith_color.lerp(sun_set_zenith_color, hour_fract)
+			horizon_color = day_horizon_color.lerp(sun_set_horizon_color, hour_fract)
+			moon_visibility = day_moon_visibility * (1. - hour_fract) + sun_set_moon_visibility * hour_fract
+			cloud_color_1 = day_cloud_color_1.lerp(sun_set_cloud_color_1, hour_fract)
+			cloud_color_2 = day_cloud_color_2.lerp(sun_set_cloud_color_2, hour_fract)
+			cloud_color_3 = day_cloud_color_3.lerp(sun_set_cloud_color_3, hour_fract)
+
+			fog_color = day_fog_color.lerp(sun_set_fog_color, hour_fract)
+			fog_color_at_sun = day_fog_color_at_sun.lerp(sun_set_fog_color_at_sun, hour_fract)
+			
+		# Sun Set to Night
+		_ when time_of_day >= 17.5 && time_of_day < 18.5:
+			if time_of_day < 18.:
+				hour_fract -= .5
+			else:
+				hour_fract += .5
+				
+			zenith_color = sun_set_zenith_color.lerp(night_zenith_color, hour_fract)
+			horizon_color = sun_set_horizon_color.lerp(night_horizon_color, hour_fract)
+			moon_visibility = sun_set_moon_visibility * (1. - hour_fract) + night_moon_visibility * hour_fract
+			cloud_color_1 = sun_set_cloud_color_1.lerp(night_cloud_color_1, hour_fract)
+			cloud_color_2 = sun_set_cloud_color_2.lerp(night_cloud_color_2, hour_fract)
+			cloud_color_3 = sun_set_cloud_color_3.lerp(night_cloud_color_3, hour_fract)
+
+			fog_color = sun_set_fog_color.lerp(night_fog_color, hour_fract)
+			fog_color_at_sun = sun_set_fog_color_at_sun.lerp(night_fog_color_at_sun, hour_fract)
+
+		# Night
+		_ when time_of_day >= 18.5 && time_of_day < 6.:
+			zenith_color = night_zenith_color
+			horizon_color = night_horizon_color
+			moon_visibility = night_moon_visibility
+			cloud_color_1 = night_cloud_color_1
+			cloud_color_2 = night_cloud_color_2
+			cloud_color_3 = night_cloud_color_3
+
+			fog_color = night_fog_color
+			fog_color_at_sun = night_fog_color_at_sun
+
+		# Night to Sun Rise
+		_ when time_of_day >= 6. && time_of_day < 7.:
+			zenith_color = night_zenith_color.lerp(sun_rise_zenith_color, hour_fract)
+			horizon_color = night_horizon_color.lerp(sun_rise_horizon_color, hour_fract)
+			moon_visibility = night_moon_visibility * (1. - hour_fract) + sun_rise_moon_visibility * hour_fract
+			cloud_color_1 = night_cloud_color_1.lerp(sun_rise_cloud_color_1, hour_fract)
+			cloud_color_2 = night_cloud_color_2.lerp(sun_rise_cloud_color_2, hour_fract)
+			cloud_color_3 = night_cloud_color_3.lerp(sun_rise_cloud_color_3, hour_fract)
+
+			fog_color = night_fog_color.lerp(sun_rise_fog_color, hour_fract)
+			fog_color_at_sun = night_fog_color_at_sun.lerp(sun_rise_fog_color_at_sun, hour_fract)
+
+		# Sun Rise to Day
+		_ when time_of_day >= 7. && time_of_day < 8.:
+			zenith_color = sun_rise_zenith_color.lerp(day_zenith_color, hour_fract)
+			horizon_color = sun_rise_horizon_color.lerp(day_horizon_color, hour_fract)
+			moon_visibility = sun_rise_moon_visibility * (1. - hour_fract) + day_moon_visibility * hour_fract
+			cloud_color_1 = sun_rise_cloud_color_1.lerp(day_cloud_color_1, hour_fract)
+			cloud_color_2 = sun_rise_cloud_color_2.lerp(day_cloud_color_2, hour_fract)
+			cloud_color_3 = sun_rise_cloud_color_3.lerp(day_cloud_color_3, hour_fract)
+
+			fog_color = sun_rise_fog_color.lerp(day_fog_color, hour_fract)
+			fog_color_at_sun = sun_rise_fog_color_at_sun.lerp(day_fog_color_at_sun, hour_fract)
+
+		# Day
+		_ when time_of_day >= 8. && time_of_day < 16.5:
+			zenith_color = day_zenith_color
+			horizon_color = day_horizon_color
+			moon_visibility = day_moon_visibility
+			cloud_color_1 = day_cloud_color_1
+			cloud_color_2 = day_cloud_color_2
+			cloud_color_3 = day_cloud_color_3
+
+			fog_color = day_fog_color
+			fog_color_at_sun = day_fog_color_at_sun
+
+	cloud_gradient_offset_1 = 1. - cloud_density
+
+	cloud_color_gradient.set_color(0, cloud_color_1)
+	cloud_color_gradient.set_color(1, cloud_color_2)
+	cloud_color_gradient.set_color(2, cloud_color_3)
+	cloud_color_gradient.set_offset(0, cloud_gradient_offset_1)
+	cloud_texture.color_ramp = cloud_color_gradient
+
+func set_shader_parameters():
+
+	# set shader parameter: aspect ration
+	
+	$Panel.material.set_shader_parameter(\"ASPECT_RATIO\", $Panel.size.x / $Panel.size.y);
+	
+	# set shader parameters: sky
+	
+	$Panel.material.set_shader_parameter(\"zenithColor\", zenith_color)
+	$Panel.material.set_shader_parameter(\"horizonColor\", horizon_color)
+	
+	# clouds
+
+	$Panel.material.set_shader_parameter(\"cloudTexture\", cloud_texture)
+
+	$Panel.material.set_shader_parameter(\"sunDirection\", sun_direction)
+	$Panel.material.set_shader_parameter(\"sunBrightness\", sun_brightness)
+	$Panel.material.set_shader_parameter(\"moonBrightness\", moon_visibility)
+	$Panel.material.set_shader_parameter(\"sunColor\", sun_color)
+	$Panel.material.set_shader_parameter(\"moonColor\", moon_color)
+	$Panel.material.set_shader_parameter(\"sunRadiusDegrees\", sun_radius_degrees)
+	
+	$Panel.material.set_shader_parameter(\"fogColor\", fog_color)
+	$Panel.material.set_shader_parameter(\"fogColorAtSun\", fog_color_at_sun)
+	
+	$Panel.material.set_shader_parameter(\"fogDensityFalloff\", fog_density_falloff)
+	$Panel.material.set_shader_parameter(\"fogHeight\", fog_height)
+	
+	# set shader uniforms - camera
+	
+	$Panel.material.set_shader_parameter(\"vFoV_degrees\", vertical_fov_degrees)
+	$Panel.material.set_shader_parameter(\"eye\", camera_position)
+	$Panel.material.set_shader_parameter(\"azimuth\", azimuth)
+	$Panel.material.set_shader_parameter(\"elevation\", elevation)
+	
+	$Panel.material.set_shader_parameter(\"perspective\", perspective)
+	$Panel.material.set_shader_parameter(\"orthoScale\", ortho_scale)
+	
+	# set shader uniforms - tone mapper
+	$Panel.material.set_shader_parameter(\"exposure\", exposure)
+	$Panel.material.set_shader_parameter(\"L_white\", l_white)
+
+	# set shader uniforms – generic parameters
+	
+	$Panel.material.set_shader_parameter(\"lambda\", lambda)
+	
+	# ray marcher
+	
+	$Panel.material.set_shader_parameter(\"stepSize\",step_size)
+	
+	# normal display
+
+	$Panel.material.set_shader_parameter(\"displayNormals\",display_normals)
+	$Panel.material.set_shader_parameter(\"displayNormalSphere\",display_normal_sphere)
+	$Panel.material.set_shader_parameter(\"normalSpherePos\",normal_sphere_pos)
+	
+	# height contour lines
+	$Panel.material.set_shader_parameter(\"enableHeightContourLines\",enable_height_contour_lines)
+
+func set_condition(k: Key):
+	
+	var tween := create_tween()
+	
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN_OUT)
+	tween.set_parallel(true)
+	
+	match k:
+		KEY_R: # reset camera to salient points
+			
+			if elevation < 5.0 and azimuth < 5.0:
+				tween.tween_property(self, \"elevation\", 25.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 45.0, CAMERA_ANIMATION_TIME)
+			elif 20.0 < elevation and elevation < 30.0 and 40.0 < azimuth and azimuth < 50.0:
+				tween.tween_property(self, \"elevation\", 90.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 0.0, CAMERA_ANIMATION_TIME)
+			elif elevation > 85.0 and azimuth < 5.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 90.0, CAMERA_ANIMATION_TIME)
+			elif elevation < 5.0 and 85.0 < azimuth and azimuth < 95.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 180.0, CAMERA_ANIMATION_TIME)
+			elif elevation < 5.0 and 175.0 < azimuth and azimuth  < 185.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 270.0, CAMERA_ANIMATION_TIME)
+			elif elevation < 5.0 and 265.0 < azimuth and azimuth < 275.0:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 360.0, CAMERA_ANIMATION_TIME)
+			else:
+				tween.tween_property(self, \"elevation\", 0.0, CAMERA_ANIMATION_TIME)
+				tween.tween_property(self, \"azimuth\", 0.0, CAMERA_ANIMATION_TIME)
+			
+		KEY_1: # cloudy night
+			tween.tween_property(self, \"time_of_day\", 4.0, 5.0)
+			tween.tween_property(self, \"cloud_density\", 1.0, 5.0)
+			tween.tween_property(self, \"fog_height\", 2.0, 5.0)
+			tween.tween_property(self, \"fog_density_falloff\", 4.0, 5.0)
+			tween.tween_property(self, \"elevation\", 13.0, 5.0)
+			tween.tween_property(self, \"azimuth\", 255.0, 5.0)
+				
+		KEY_2: # sunset
+			tween.tween_property(self, \"time_of_day\", 17.5, 5.0)
+			tween.tween_property(self, \"cloud_density\", 0.61, 5.0)
+			tween.tween_property(self, \"fog_height\", 0.15, 5.0)
+			tween.tween_property(self, \"fog_density_falloff\", 2.0, 5.0)
+			tween.tween_property(self, \"elevation\", 8.5, 5.0)
+			tween.tween_property(self, \"azimuth\", 255.0, 5.0)
+
+		KEY_3: # clear sky
+			tween.tween_property(self, \"time_of_day\", 9.0, 5.0)
+			tween.tween_property(self, \"cloud_density\", 0.01, 5.0)
+			tween.tween_property(self, \"fog_height\", 0.15, 5.0)
+			tween.tween_property(self, \"fog_density_falloff\", 2.0, 5.0)
+			tween.tween_property(self, \"elevation\", 14.0, 5.0)
+			tween.tween_property(self, \"azimuth\", 106.0, 5.0)
+
+		KEY_4: # hazy sunrise
+			tween.tween_property(self, \"time_of_day\", 6.6, 5.0)
+			tween.tween_property(self, \"cloud_density\", 0.5, 5.0)
+			tween.tween_property(self, \"fog_height\", 10.0, 5.0)
+			tween.tween_property(self, \"fog_density_falloff\", 5.0, 5.0)
+			tween.tween_property(self, \"elevation\", 5.0, 5.0)
+			tween.tween_property(self, \"azimuth\", 90.0, 5.0)
+
+		KEY_P:
+			var image = get_viewport().get_texture().get_image()
+			var time = Time.get_datetime_string_from_system().replace(\":\",\"_\")
+			var filename = \"godot-screenshot_%s.png\" % time
+			
+			image.save_png(filename)
+			print(\"Saved screen in %s\" % filename)
+			# do whatever to make sure the tween does not cause an error
+			tween.tween_property(self, \"lambda\", lambda, 0.0)
+			
+		_:
+			# do whatever to make sure the tween does not cause an error
+			tween.tween_property(self, \"lambda\", lambda, 0.0)
+			
+	
+# for mouse look;
+# see: https://ask.godotengine.org/24094/inputeventmousemotion
+# see: https://docs.godotengine.org/en/stable/classes/class_inputeventmousemotion.html
+
+func _input(event):
+	if event is InputEventMouseMotion:
+		azimuth = fmod(azimuth + mouse_look_speed * event.relative.x ,360.0);
+		elevation = elevation - mouse_look_speed * event.relative.y;
+		elevation = clamp(elevation, MIN_ELEVATION, MAX_ELEVATION);
+		
+	if event is InputEventKey and event.is_pressed():
+		set_condition(event.get_keycode())
+	
+	if Input.is_key_pressed(KEY_Q):
+		day_cycle = !day_cycle; # enable / disable day cycle
+		
+"
+
+[sub_resource type="Gradient" id="Gradient_osohf"]
+offsets = PackedFloat32Array(0, 1, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.806706, 0.416471, 0.226823, 1, 0.979586, 0.939468, 0.913939, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_5mcqp"]
+noise_type = 2
+seed = 330
+frequency = 0.0065
+fractal_type = 2
+fractal_octaves = 10
+fractal_lacunarity = 2.205
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_dya3e"]
+generate_mipmaps = false
+seamless = true
+seamless_blend_skirt = 0.542
+normalize = false
+color_ramp = SubResource("Gradient_osohf")
+noise = SubResource("FastNoiseLite_5mcqp")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_c78ys"]
+noise_type = 2
+seed = 845
+frequency = 0.0542
+fractal_type = 0
+fractal_octaves = 10
+fractal_lacunarity = 3.215
+fractal_gain = 0.605
+domain_warp_enabled = true
+domain_warp_type = 1
+domain_warp_amplitude = 1.0
+domain_warp_frequency = 0.1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_iqm51"]
+generate_mipmaps = false
+seamless = true
+noise = SubResource("FastNoiseLite_c78ys")
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_o4wh1"]
+noise_type = 3
+frequency = 0.0033
+fractal_octaves = 10
+fractal_lacunarity = 1.92
+domain_warp_enabled = true
+domain_warp_amplitude = 2.0
+domain_warp_frequency = 1.0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_doon2"]
+width = 2048
+height = 2048
+generate_mipmaps = false
+seamless = true
+noise = SubResource("FastNoiseLite_o4wh1")
+
+[sub_resource type="Gradient" id="Gradient_4rdsf"]
+offsets = PackedFloat32Array(0.125, 0.181818, 0.253788, 0.704545, 0.965909)
+colors = PackedColorArray(0.729412, 0.337255, 0.247059, 1, 0.933383, 0.688884, 0.5381, 1, 0.882837, 0.484494, 0.346705, 1, 0.488534, 0.191296, 0.162868, 1, 0.519343, 0.262976, 0.202708, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_5rc3e"]
+noise_type = 3
+frequency = 0.0198
+domain_warp_type = 1
+domain_warp_amplitude = 28.93
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_2ux1r"]
+width = 2048
+height = 2048
+seamless = true
+color_ramp = SubResource("Gradient_4rdsf")
+noise = SubResource("FastNoiseLite_5rc3e")
+
+[sub_resource type="Gradient" id="Gradient_6v0nt"]
+offsets = PackedFloat32Array(0, 0.992424)
+colors = PackedColorArray(0.858824, 0.486275, 0.290196, 1, 0.647059, 0.298039, 0.129412, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_f6dio"]
+noise_type = 0
+frequency = 1.0
+fractal_octaves = 10
+fractal_lacunarity = 25.275
+fractal_gain = 0.455
+domain_warp_enabled = true
+domain_warp_amplitude = 32.2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_gv435"]
+seamless = true
+color_ramp = SubResource("Gradient_6v0nt")
+noise = SubResource("FastNoiseLite_f6dio")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vpmjg"]
+shader = ExtResource("1_241pq")
+shader_parameter/lambda = 1.0
+shader_parameter/ASPECT_RATIO = 1.77778
+shader_parameter/cameraHeight = 0.1
+shader_parameter/azimuth = 85.714
+shader_parameter/elevation = -7.357
+shader_parameter/perspective = true
+shader_parameter/orthoScale = 0.1
+shader_parameter/vFoV_degrees = 45.0
+shader_parameter/enableHeightContourLines = false
+shader_parameter/zenithColor = Color(0.0318552, 0.405038, 0.786584, 1)
+shader_parameter/horizonColor = Color(0.857853, 0.732424, 0.726167, 1)
+shader_parameter/sunColor = Color(0.878024, 0.799151, 0.735848, 1)
+shader_parameter/sunBrightness = 5.0
+shader_parameter/moonColor = Color(1, 1, 1, 1)
+shader_parameter/moonBrightness = 3.325
+shader_parameter/sunDirection = Vector3(0.982153, 0.116502, 0.14766)
+shader_parameter/sunRadiusDegrees = 0.5
+shader_parameter/ambient = Color(0.25, 0.25, 0.25, 1)
+shader_parameter/L_white = 2.0
+shader_parameter/exposure = 0.0
+shader_parameter/eye = Vector3(9.74, 0.1, -13.22)
+shader_parameter/ambientOcclusionDistance = 1.0
+shader_parameter/ambientOcclusionNSteps = 4
+shader_parameter/duneScale = 0.385
+shader_parameter/duneScale2 = 81.935
+shader_parameter/rockScale = 1.59
+shader_parameter/rockScale2 = 18.195
+shader_parameter/duneScaleFac = 1.0
+shader_parameter/rockScaleFac = 0.095
+shader_parameter/mixingDscale = 54.715
+shader_parameter/mixingLowerScale = -0.83
+shader_parameter/mixingHigherScale = 2.465
+shader_parameter/texScale = 2.305
+shader_parameter/texScale2 = 0.305
+shader_parameter/duneHeight = 0.535
+shader_parameter/rockHeight = 0.0
+shader_parameter/smoothFactor = 0.155
+shader_parameter/displayNormals = false
+shader_parameter/displayNormalSphere = false
+shader_parameter/normalSpherePos = Vector3(11.635, 1.215, -13.23)
+shader_parameter/duneAddedScale = 1500.0
+shader_parameter/duneOctaves = 4
+shader_parameter/rockAddedScale = 250.0
+shader_parameter/rockOctaves = 4
+shader_parameter/sandAmountOnRocks = 0.18
+shader_parameter/fogHeight = 2.0
+shader_parameter/fogDensityFalloff = 4.0
+shader_parameter/fogColor = Color(0.765882, 0.493624, 0.475603, 1)
+shader_parameter/fogColorAtSun = Color(0.982087, 0.867573, 0.792084, 1)
+shader_parameter/enableShadows = true
+shader_parameter/cloudOffset = 0.045
+shader_parameter/cloudScale = 500.0
+shader_parameter/cloudHeight = 38.77
+shader_parameter/windSpeed = 2.0
+shader_parameter/duneNoise = SubResource("NoiseTexture2D_iqm51")
+shader_parameter/sandTexture = SubResource("NoiseTexture2D_gv435")
+shader_parameter/rockNoise = SubResource("NoiseTexture2D_doon2")
+shader_parameter/rockTexture = SubResource("NoiseTexture2D_2ux1r")
+shader_parameter/cloudTexture = SubResource("NoiseTexture2D_dya3e")
+
+[node name="Tester" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_fjbdq")
+time_of_day = 7.07
+sun_time_offset = 17.5
+time_speed = 0.05
+sun_color = Color(0.878024, 0.799151, 0.735848, 1)
+sun_direction = Vector3(0.982153, 0.116502, 0.14766)
+moon_visibility = 3.325
+sun_set_zenith_color = Color(0.00784314, 0.388235, 0.776471, 1)
+sun_set_horizon_color = Color(0.878431, 0.721569, 0.709804, 1)
+sun_rise_zenith_color = Color(0.00784314, 0.388235, 0.776471, 1)
+sun_rise_horizon_color = Color(0.878431, 0.721569, 0.709804, 1)
+night_zenith_color = Color(0.0246647, 0.134776, 0.254578, 1)
+night_horizon_color = Color(0.147888, 0.168032, 0.29681, 1)
+day_zenith_color = Color(0.350873, 0.628275, 0.920938, 1)
+day_horizon_color = Color(0.584457, 0.876644, 0.943558, 1)
+cloud_density = 1.0
+sun_set_cloud_color_2 = Color(0.792157, 0.372549, 0.168627, 1)
+sun_set_cloud_color_3 = Color(0.988235, 0.945098, 0.917647, 1)
+sun_rise_cloud_color_2 = Color(0.792157, 0.372549, 0.168627, 1)
+sun_rise_cloud_color_3 = Color(0.988235, 0.945098, 0.917647, 1)
+night_cloud_color_2 = Color(0.122477, 0.132087, 0.337236, 1)
+night_cloud_color_3 = Color(0.122067, 0.121992, 0.360587, 1)
+day_cloud_color_2 = Color(1, 1, 1, 1)
+day_cloud_color_3 = Color(0.864675, 0.864675, 0.864675, 1)
+fog_height = 2.0
+fog_density_falloff = 4.0
+sun_set_fog_color = Color(0.823529, 0.47451, 0.447059, 1)
+sun_set_fog_color_at_sun = Color(1, 0.886275, 0.819608, 1)
+sun_rise_fog_color = Color(0.823529, 0.47451, 0.447059, 1)
+sun_rise_fog_color_at_sun = Color(1, 0.886275, 0.819608, 1)
+night_fog_color = Color(0.188604, 0.228774, 0.559755, 1)
+night_fog_color_at_sun = Color(0.362435, 0.412827, 0.846133, 1)
+day_fog_color = Color(0, 0.747572, 0.854832, 1)
+day_fog_color_at_sun = Color(0.744107, 0.619107, 0.426407, 1)
+azimuth = 85.714
+elevation = -7.357
+camera_position = Vector3(9.74, 0.1, -13.22)
+movement_speed = 0.3
+normal_sphere_pos = Vector3(11.635, 1.215, -13.23)
+
+[node name="Panel" type="Panel" parent="."]
+material = SubResource("ShaderMaterial_vpmjg")
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="License Screen Loader Button" parent="." instance=ExtResource("2_2t6nh")]
+layout_mode = 1
+offset_left = -372.0
+offset_right = 372.0
